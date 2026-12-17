@@ -23,7 +23,9 @@ from app.application.use_cases import (CreateCourseUseCase, CreateLectureUseCase
                                        RegisterUserUseCase,
                                        UpdateCourseUseCase, UpdateLectureUseCase, UpdateModuleUseCase, UpdateSectionUseCase,
                                        CreateAnswerOptionUseCase,
-                                       UpdateAnswerOptionUseCase)
+                                       UpdateAnswerOptionUseCase,
+                                       StartQuestionAttemptUseCase, SubmitQuestionAnswerUseCase, GetQuestionAttemptResultUseCase,
+                                       DeleteQuestionUseCase, DeleteAnswerOptionUseCase)
 from app.application.use_cases.questions.create_question import CreateQuestionUseCase
 from app.application.use_cases.questions.update_question import UpdateQuestionUseCase
 from app.infrastructure.config import get_settings
@@ -148,5 +150,10 @@ class UseCasesProvider(Provider):
         UpdateAnswerOptionUseCase,
         CreateQuestionUseCase,
         UpdateQuestionUseCase,
+        StartQuestionAttemptUseCase,
+        SubmitQuestionAnswerUseCase,
+        GetQuestionAttemptResultUseCase,
+        DeleteQuestionUseCase,
+        DeleteAnswerOptionUseCase
 
     )

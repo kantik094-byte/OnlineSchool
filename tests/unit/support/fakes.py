@@ -1,11 +1,11 @@
 from app.application.exceptions import InvalidTokenError, AuthenticationError
 from app.application.interfaces.repositories import UserRepository, LectureRepository, SectionRepository, ModuleRepository, \
-    CourseRepository, QuestionRepository, AnswerOptionRepository, QuestionAttemptRepository
+    CourseRepository, QuestionRepository, AnswerOptionRepository, QuestionAttemptRepository, ProgressRepository
 from app.application.interfaces.services.identity_provider import IdentityProvider
 from app.application.interfaces.services.password_hasher import PasswordHasher
 from app.application.interfaces.services.token_service import TokenService
 from app.application.interfaces.unit_of_work import UnitOfWork
-from app.domain.entities import Course, Question, AnswerOption
+from app.domain.entities import Course, Question, AnswerOption, QuestionAttempt, Progress
 from app.domain.entities.lecture import Lecture
 from app.domain.entities.module import Module
 from app.domain.entities.section import Section
@@ -73,8 +73,6 @@ class FakeModuleRepository(ModuleRepository):
 
     async def remove(self, module) -> None:
         self.items.pop(module.id, None)
-
-
 
 
 
@@ -183,7 +181,7 @@ class FakeQuestionRepository(QuestionRepository):
 
 
 
-class FakeAnswerOptionsRepository(AnswerOptionRepository):
+class FakeAnswerOptionRepository(AnswerOptionRepository):
 
     def __init__(self) -> None:
         self.items = {}
@@ -207,15 +205,57 @@ class FakeAnswerOptionsRepository(AnswerOptionRepository):
         for answer_option in answer_options:
             self.items[answer_option.id] = answer_option
 
-    async def remove(self, answer_option_id) -> None:
-        self.items.pop(answer_option_id, None)
+    async def remove(self, answer_option: AnswerOption  ) -> None:
+        self.items.pop(answer_option.id, None)
 
 
 
 class FakeQuestionAttemptRepository(QuestionAttemptRepository):
 
+    def __init__(self) -> None:
+        self.items = {}
+
+    async def get_by_id(self, attempt_id) -> QuestionAttempt | None:
+        return self.items.get(attempt_id, None)
+
+    async def get_by_student_and_question(self, student_id, question_id) -> list[QuestionAttempt]:
+
+        res = []
+
+        for attempt_id, attempt in self.items.items():
+            if attempt.question_id == question_id and attempt.student_id == student_id:
+                res.append(attempt)
+
+        return sorted(res, key=lambda attempt: attempt.attempt_number)
+
     async def exists_by_question_id(self, question_id) -> bool:
-        raise NotImplementedError
+
+        for attempt_id, attempt in self.items.items():
+            if attempt.question_id == question_id:
+                return True
+
+        return False
+
+    async def add(self, attempt: QuestionAttempt) -> None:
+        self.items[attempt.id] = attempt
+
+
+
+class FakeProgressRepository(ProgressRepository):
+    def __init__(self) -> None:
+        self.items = {}
+
+    async def get_by_student_and_course(self, student_id, course_id) -> Progress | None:
+        for progress in self.items.values():
+            if progress.student_id == student_id and progress.course_id == course_id:
+                return progress
+
+    async def add(self, progress: Progress) -> None:
+        self.items[progress.id] = progress
+
+    async def update(self, progress: Progress) -> None:
+        self.items[progress.id] = progress
+
 
 
 class FakeUnitOfWork(UnitOfWork):
@@ -227,8 +267,9 @@ class FakeUnitOfWork(UnitOfWork):
         self.lectures = FakeLectureRepository()
         self.users = FakeUserRepository()
         self.questions = FakeQuestionRepository()
-        self.answer_options = FakeAnswerOptionsRepository()
+        self.answer_options = FakeAnswerOptionRepository()
         self.question_attempts = FakeQuestionAttemptRepository()
+        self.progress = FakeProgressRepository()
         self.committed = False
 
     # async def __aenter__(self):

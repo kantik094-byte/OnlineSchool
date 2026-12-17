@@ -7,7 +7,7 @@ from app.application.exceptions import (
 )
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.course_access import CourseAccessService
-from app.domain.entities import Lecture
+from app.application.services.section_items import SectionItems
 from app.domain.entities.question import Question, QuestionType
 from app.domain.ordering import check_insert_position, move_position
 
@@ -42,23 +42,14 @@ class UpdateQuestionUseCase:
 
         # При обновлении вопроса (если обновляется позиция), необходимо закрыть гэп на старом месте и открыть окно на новом
         # Обновлять позиции нужно как у лекций, так и у вопросов
-        sibling_lectures = await self.uow.lectures.get_by_ids(section.lecture_ids)
-        sibling_questions = await self.uow.questions.get_by_ids(section.question_ids)
-
-        question = next((item for item in sibling_questions if item.id == command.question_id), None)
+        items = await SectionItems.load(self.uow, section)
+        question = items.find_question(command.question_id)
         if question is None:
             raise QuestionNotFoundError('Question not found.')
 
-        siblings = sibling_lectures + sibling_questions
-
-        siblings_without_update_item = [item for item in siblings if item.id != question.id]
-        check_insert_position(siblings_without_update_item, command.position)
-        old_position = question.position
-
-        siblings_positions_updated = move_position(siblings_without_update_item, old_position, command.position)
-
-        lecture_position_updated = [lecture for lecture in siblings_positions_updated if isinstance(lecture, Lecture)]
-        question_position_updated = [question for question in siblings_positions_updated if isinstance(question, Question)]
+        siblings = items.without(question.id)
+        check_insert_position(siblings, command.position)
+        changed = move_position(siblings, question.position, command.position)
 
         question.update(
             text=command.text,
@@ -68,8 +59,7 @@ class UpdateQuestionUseCase:
             reward_points=command.reward_points,
         )
 
-        await self.uow.lectures.update_many(lecture_position_updated)
-        await self.uow.questions.update_many(question_position_updated)
+        await items.save_positions(changed)
         await self.uow.questions.update(question)
         await self.uow.commit()
         return question

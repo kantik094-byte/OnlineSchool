@@ -1,6 +1,7 @@
 from sqlalchemy import String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.infrastructure.database.models import CourseModel
 from app.infrastructure.database.models.base import Base
 
 
@@ -11,3 +12,5 @@ class UserModel(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     hashed_password: Mapped[str] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(50))
+
+    courses: Mapped[list["CourseModel"]] = relationship("CourseModel", back_populates="author", cascade="all, delete-orphan", uselist=True)

@@ -8,8 +8,9 @@ from app.application.exceptions import (
     LectureNotFoundError,
     CourseModuleNotFoundError,
     SectionNotFoundError, AuthenticationError, QuestionNotFoundError, AnswerOptionNotFoundError, QuestionAlreadyUsedError,
+    QuestionAttemptNotFoundError,
 )
-from app.domain.exceptions import DomainError
+from app.domain.exceptions import DomainError, QuestionAlreadySolvedError, QuestionAttemptLimitExceededError
 from app.presentation.api.schemas import ErrorResponse
 
 
@@ -106,6 +107,31 @@ async def question_already_used_error_handler(request: Request, exc: Exception) 
     )
 
 
+async def question_already_solved_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    return build_error_response(
+        error='question_already_solved',
+        message=str(exc),
+        status_code=status.HTTP_409_CONFLICT,
+    )
+
+
+async def question_attempt_limit_exceeded_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    return build_error_response(
+        error='question_attempt_limit_exceeded',
+        message=str(exc),
+        status_code=status.HTTP_409_CONFLICT,
+    )
+
+
+async def question_attempt_not_found_error_handler(request: Request, exc: Exception) -> JSONResponse:
+    return build_error_response(
+        error='question_attempt_not_found',
+        message=str(exc),
+        status_code=status.HTTP_404_NOT_FOUND,
+    )
+
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DomainError, domain_error_handler)
     app.add_exception_handler(ApplicationError, application_error_handler)
@@ -117,4 +143,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(LectureNotFoundError, lecture_not_found_handler)
     app.add_exception_handler(QuestionNotFoundError, question_not_found_handler)
     app.add_exception_handler(AnswerOptionNotFoundError, answer_option_not_found_handler)
-    app.add_exception_handler(QuestionAlreadyUsedError, question_already_used_error_handler)
+    # app.add_exception_handler(QuestionAlreadyUsedError, question_already_used_error_handler)
+    # app.add_exception_handler(QuestionAlreadySolvedError, question_already_solved_error_handler)
+    # app.add_exception_handler(QuestionAttemptLimitExceededError, question_attempt_limit_exceeded_error_handler)
+    app.add_exception_handler(QuestionAttemptNotFoundError, question_attempt_not_found_error_handler)
+

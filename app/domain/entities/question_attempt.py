@@ -73,3 +73,6 @@ class QuestionAttempt:
         self.result_status = result_status
         self.awarded_points = awarded_points
         self.checked_at = datetime.now(UTC)
+
+    def belongs_to(self, student_id: UUID) -> bool:
+        return self.student_id == student_id

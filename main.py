@@ -58,6 +58,10 @@ def create_app(container: AsyncContainer | None = None) -> FastAPI:
                 'name': 'Auth',
                 'description': 'Endpoints for user registration and login with JWT token issuing.',
             },
+            {
+                'name': 'Learning',
+                'description': 'Authenticated endpoints for question attempts, answer submission and learning results.',
+            },
         ],
         lifespan=lifespan
     )

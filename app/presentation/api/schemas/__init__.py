@@ -22,6 +22,24 @@ from app.presentation.api.schemas.sections import (
     UpdateSectionRequest,
 )
 
+from app.presentation.api.schemas.questions import (
+    AnswerOptionResponse,
+    CreateAnswerOptionRequest,
+    CreateQuestionRequest,
+    QuestionResponse,
+    UpdateAnswerOptionRequest,
+    UpdateQuestionRequest,
+)
+
+
+from app.presentation.api.schemas.question_attempts import (
+    QuestionAttemptResultResponse,
+    StartQuestionAttemptResponse,
+    SubmitQuestionAnswerRequest,
+)
+
+
+
 __all__ = [
     "CourseListItemResponse",
     "CourseResponse",
@@ -46,4 +64,14 @@ __all__ = [
     "LoginRequest",
     "TokenResponse",
     "CurrentUserResponse",
+    "AnswerOptionResponse",
+    "CreateAnswerOptionRequest",
+    "CreateQuestionRequest",
+    "QuestionResponse",
+    "UpdateAnswerOptionRequest",
+    "UpdateQuestionRequest",
+    "QuestionAttemptResultResponse",
+    "StartQuestionAttemptResponse",
+    "SubmitQuestionAnswerRequest",
+
 ]

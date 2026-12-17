@@ -23,8 +23,13 @@ AUTH_RESPONSES = {
 }
 ADMIN_RESPONSES = {
     **AUTH_RESPONSES,
-    403: {'description': 'Admin access is required.', 'model': ErrorResponse},
+    403: {'description': 'Author or admin access is required.', 'model': ErrorResponse},
 }
+STUDENT_RESPONSES = {
+    **AUTH_RESPONSES,
+    403: {'description': 'User cannot perform this learning action.', 'model': ErrorResponse},
+}
+
 
 
 class BearerIdentityProvider(IdentityProvider):

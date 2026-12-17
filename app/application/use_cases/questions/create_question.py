@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 from app.application.exceptions import SectionNotFoundError
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.course_access import CourseAccessService
-from app.domain.entities import Lecture
+from app.application.services.section_items import SectionItems
 from app.domain.entities.question import Question, QuestionType
 from app.domain.ordering import check_insert_position, make_room
 
@@ -32,20 +32,9 @@ class CreateQuestionUseCase:
             raise SectionNotFoundError('Section not found.')
 
         # Необходимо обновить позиции не только лекций, но и вопросов
-        sibling_lectures = await self.uow.lectures.get_by_ids(section.lecture_ids)
-        sibling_questions = await self.uow.questions.get_by_ids(section.question_ids)
-        siblings = sibling_lectures + sibling_questions
-
-        check_insert_position(siblings, command.position)
-        siblings_positions_updated = make_room(siblings, command.position)
-
-        # Отделяем лекции и обновляем только лекции
-        lecture_position_updated = [lecture for lecture in siblings_positions_updated if isinstance(lecture, Lecture)]
-        await self.uow.lectures.update_many(lecture_position_updated)
-
-        # Отделяем вопросы и обновляем только вопросы
-        question_position_updated = [question for question in siblings_positions_updated if isinstance(question, Question)]
-        await self.uow.questions.update_many(question_position_updated)
+        items = await SectionItems.load(self.uow, section)
+        check_insert_position(items.all, command.position)
+        await items.save_positions(make_room(items.all, command.position))
 
         question = Question(
             id=uuid4(),

@@ -6,8 +6,9 @@ from app.infrastructure.database.repositories import (
     SqlAlchemyLectureRepository,
     SqlAlchemyModuleRepository,
     SqlAlchemySectionRepository,
-    SqlAlchemyUserRepository,
+    SqlAlchemyUserRepository, SqlAlchemyQuestionRepository, SqlAlchemyAnswerOptionRepository, SqlAlchemyQuestionAttemptRepository,
 )
+from app.infrastructure.database.repositories.progress_repository import SqlAlchemyProgressRepository
 
 
 class SqlAlchemyUnitOfWork(UnitOfWork):
@@ -19,6 +20,10 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.sections = SqlAlchemySectionRepository(self._session)
         self.lectures = SqlAlchemyLectureRepository(self._session)
         self.users = SqlAlchemyUserRepository(self._session)
+        self.questions = SqlAlchemyQuestionRepository(self._session)
+        self.answer_options = SqlAlchemyAnswerOptionRepository(self._session)
+        self.question_attempts = SqlAlchemyQuestionAttemptRepository(self._session)
+        self.progress = SqlAlchemyProgressRepository(self._session)
 
     # def __init__(
     #     self,

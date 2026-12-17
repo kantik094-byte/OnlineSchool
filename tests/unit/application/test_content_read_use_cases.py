@@ -1,5 +1,8 @@
 from uuid import uuid4
 
+import pytest
+
+from app.application.exceptions import CourseNotFoundError, LectureNotFoundError
 from app.application.dto.course_structure import CourseStructureDTO, ModuleStructureDTO, SectionStructureDTO, LectureStructureDTO
 from app.application.use_cases.courses.get_course import GetCourseUseCase, GetCourseQuery
 from app.application.use_cases.courses.get_course_structure import GetCourseStructureUseCase, GetCourseStructureQuery
@@ -137,7 +140,22 @@ async def test_get_lecture(uow):
 
 
 
+async def test_get_course_raises_not_found_when_course_is_missing(uow):
+    use_case = GetCourseUseCase(uow.courses)
+
+    with pytest.raises(CourseNotFoundError):
+        await use_case.execute(GetCourseQuery(course_id=uuid4()))
 
 
+async def test_get_course_structure_raises_not_found_when_course_is_missing(uow):
+    use_case = GetCourseStructureUseCase(uow.courses, uow.modules, uow.sections, uow.lectures)
+
+    with pytest.raises(CourseNotFoundError):
+        await use_case.execute(GetCourseStructureQuery(course_id=uuid4()))
 
 
+async def test_get_lecture_raises_not_found_when_lecture_is_missing(uow):
+    use_case = GetLectureUseCase(uow.lectures)
+
+    with pytest.raises(LectureNotFoundError):
+        await use_case.execute(GetLectureQuery(lecture_id=uuid4()))

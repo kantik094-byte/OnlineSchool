@@ -65,3 +65,6 @@ class User:
 
     def can_manage_course(self, course: "Course") -> bool:
         return self.can_manage_platform() or (self.can_manage_learning_content() and course.is_owned_by(self.id))
+
+    def can_view_course_results(self, course: "Course") -> bool:
+        return self.is_admin() or (self.is_author() and course.is_owned_by(self.id))

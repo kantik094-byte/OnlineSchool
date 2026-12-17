@@ -9,6 +9,7 @@ from app.domain.exceptions import InvalidCourseError
 def test_course_is_created_with_valid_data() -> None:
     course = Course(
         id=uuid4(),
+        author_id=uuid4(),
         title='FastAPI course',
         description='Clean architecture in practice.',
     )
@@ -22,6 +23,7 @@ def test_course_is_created_with_valid_data() -> None:
 def test_add_module_to_course() -> None:
     course = Course(
         id=uuid4(),
+        author_id=uuid4(),
         title='FastAPI course',
         description='Clean architecture in practice.',
     )
@@ -37,6 +39,7 @@ def test_add_module_to_course() -> None:
 def test_remove_module_from_course() -> None:
     course = Course(
         id=uuid4(),
+        author_id=uuid4(),
         title='FastAPI course',
         description='Clean architecture in practice.',
     )
@@ -52,6 +55,7 @@ def test_remove_module_from_course() -> None:
 def test_remove_module_raises_error_when_module_id_is_not_exist() -> None:
     course = Course(
         id=uuid4(),
+        author_id=uuid4(),
         title='FastAPI course',
         description='Clean architecture in practice.',
     )
@@ -73,6 +77,7 @@ def test_course_raises_error_when_title_is_blank() -> None:
     with pytest.raises(InvalidCourseError):
         Course(
             id=uuid4(),
+            author_id=uuid4(),
             title='    ',
             description='Clean architecture in practice.',
         )
@@ -82,6 +87,7 @@ def test_course_raises_error_when_description_is_blank() -> None:
     with pytest.raises(InvalidCourseError):
         Course(
             id=uuid4(),
+            author_id=uuid4(),
             title='FastAPI course',
             description='    ',
         )
@@ -90,6 +96,7 @@ def test_course_raises_error_when_description_is_blank() -> None:
 def test_course_update_changes_state() -> None:
     course = Course(
         id=uuid4(),
+        author_id=uuid4(),
         title='Old title',
         description='Old description',
     )

@@ -11,13 +11,17 @@ from app.infrastructure.database.models.section_model import SectionModel
 
 
 class SqlAlchemySectionRepository(SectionRepository):
+
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
     async def get_by_id(self, section_id: UUID) -> Section | None:
         stmt = (
             select(SectionModel)
-            .options(selectinload(SectionModel.lectures))
+            .options(
+                selectinload(SectionModel.lectures),
+                selectinload(SectionModel.questions)
+            )
             .where(SectionModel.id == str(section_id))
         )
         result = await self.session.execute(stmt)
@@ -30,7 +34,10 @@ class SqlAlchemySectionRepository(SectionRepository):
 
         stmt = (
             select(SectionModel)
-            .options(selectinload(SectionModel.lectures))
+            .options(
+                selectinload(SectionModel.lectures),
+                selectinload(SectionModel.questions)
+            )
             .where(SectionModel.id.in_([str(item) for item in section_ids])).execution_options(populate_existing=True)
         )
 
@@ -38,11 +45,12 @@ class SqlAlchemySectionRepository(SectionRepository):
         return [SectionMapper.to_domain(model) for model in result.scalars().all()]
 
     async def get_for_update(self, section_id: UUID) -> Section | None:
-        stmt = (select(SectionModel).
-                options(selectinload(SectionModel.lectures)).
-                where(SectionModel.id == str(section_id)).
-                with_for_update().
-                execution_options(populate_existing=True)
+        stmt = (
+            select(SectionModel).
+            options(
+                selectinload(SectionModel.lectures),
+                selectinload(SectionModel.questions)
+            ).where(SectionModel.id == str(section_id)).with_for_update().execution_options(populate_existing=True)
         )
 
         model = (await self.session.execute(stmt)).scalar_one_or_none()

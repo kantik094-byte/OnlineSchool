@@ -35,22 +35,26 @@ class GetCourseStructureUseCase:
             raise CourseNotFoundError("Course not found.")
 
         modules = await self.module_repository.get_by_ids(course.module_ids)
+        sections = await self.section_repository.get_by_ids([sid for m in modules for sid in m.section_ids])
+        lectures = await self.lecture_repository.get_by_ids([lid for s in sections for lid in s.lecture_ids])
+        sections_by_id = {s.id: s for s in sections}
+        lectures_by_id = {l.id: l for l in lectures}
+
         module_dtos: list[ModuleStructureDTO] = []
 
-        #TODO надо бы исправить тут N+1 запросы
         for module in sorted(modules, key=lambda item: item.position):
-            sections = await self.section_repository.get_by_ids(module.section_ids)
+            module_sections = [sections_by_id[i] for i in module.section_ids if i in sections_by_id]
             section_dtos: list[SectionStructureDTO] = []
 
-            for section in sorted(sections, key=lambda item: item.position):
-                lectures = await self.lecture_repository.get_by_ids(section.lecture_ids)
+            for section in sorted(module_sections, key=lambda item: item.position):
+                section_lectures = [lectures_by_id[i] for i in section.lecture_ids if i in lectures_by_id]
                 lecture_dtos = [
                     LectureStructureDTO(
                         id=lecture.id,
                         title=lecture.title,
                         position=lecture.position,
                     )
-                    for lecture in sorted(lectures, key=lambda item: item.position)
+                    for lecture in sorted(section_lectures, key=lambda item: item.position)
                 ]
                 section_dtos.append(
                     SectionStructureDTO(

@@ -23,11 +23,7 @@ class UpdateAnswerOptionUseCase:
 
 
     async def execute(self, command: UpdateAnswerOptionCommand) -> AnswerOption:
-        answer_option = await self.uow.answer_options.get_by_id(command.answer_option_id)
-        if answer_option is None:
-            raise AnswerOptionNotFoundError('Answer option not found.')
-
-        await self.access.ensure_can_manage_question(answer_option.question_id)
+        answer_option = await self.access.ensure_can_manage_answer_option(command.answer_option_id)
 
         # Блокируем родителя
         question = await self.uow.questions.get_for_update(answer_option.question_id)

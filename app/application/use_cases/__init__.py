@@ -1,5 +1,6 @@
 from app.application.use_cases.answer_options.create_answer_option import CreateAnswerOptionUseCase, CreateAnswerOptionCommand
-from app.application.use_cases.answer_options.update_answer_option import UpdateAnswerOptionUseCase
+from app.application.use_cases.answer_options.delete_answer_option import DeleteAnswerOptionUseCase, DeleteAnswerOptionCommand
+from app.application.use_cases.answer_options.update_answer_option import UpdateAnswerOptionUseCase, UpdateAnswerOptionCommand
 from app.application.use_cases.auth.get_current_user import GetCurrentUserUseCase
 from app.application.use_cases.auth.login_user import LoginUserUseCase
 from app.application.use_cases.auth.register_user import RegisterUserUseCase
@@ -16,7 +17,11 @@ from app.application.use_cases.lectures.update_lecture import UpdateLectureUseCa
 from app.application.use_cases.modules.create_module import CreateModuleUseCase, CreateModuleCommand
 from app.application.use_cases.modules.delete_module import DeleteModuleUseCase
 from app.application.use_cases.modules.update_module import UpdateModuleUseCase, UpdateModuleCommand
+from app.application.use_cases.question_attempts.get_question_attempt_result import GetQuestionAttemptResultUseCase, GetQuestionAttemptResultQuery
+from app.application.use_cases.question_attempts.start_question_attempt import StartQuestionAttemptUseCase, StartQuestionAttemptQuery
+from app.application.use_cases.question_attempts.submit_question_answer import SubmitQuestionAnswerUseCase, SubmitQuestionAnswerCommand
 from app.application.use_cases.questions.create_question import CreateQuestionUseCase, CreateQuestionCommand
+from app.application.use_cases.questions.delete_question import DeleteQuestionUseCase, DeleteQuestionCommand
 from app.application.use_cases.questions.update_question import UpdateQuestionUseCase, UpdateQuestionCommand
 from app.application.use_cases.sections.create_sections import CreateSectionUseCase, CreateSectionCommand
 from app.application.use_cases.sections.delete_section import DeleteSectionUseCase
@@ -61,6 +66,17 @@ __all__ = [
     'UpdateAnswerOptionUseCase',
     'UpdateQuestionUseCase',
     'UpdateQuestionCommand',
+    'StartQuestionAttemptUseCase',
+    'StartQuestionAttemptQuery',
+    'SubmitQuestionAnswerUseCase',
+    'SubmitQuestionAnswerCommand',
+    'GetQuestionAttemptResultUseCase',
+    'GetQuestionAttemptResultQuery',
+    'DeleteAnswerOptionUseCase',
+    'DeleteAnswerOptionCommand',
+    'DeleteQuestionUseCase',
+    'DeleteQuestionCommand',
+    'UpdateAnswerOptionCommand'
 
 ]
 

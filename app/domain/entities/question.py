@@ -47,14 +47,14 @@ class Question:
             raise InvalidQuestionError('Question must have at least one correct answer option.')
 
         if self.is_single_choice() and correct_options_count != 1:
-            raise InvalidQuestionError(
-                'Single choice question must have exactly one correct answer option.'
-            )
+            raise InvalidQuestionError('Single choice question must have exactly one correct answer option.')
 
         if self.is_multiple_choice() and correct_options_count < 2:
-            raise InvalidQuestionError(
-                'Multiple choice question must have at least two correct answer options.'
-            )
+            raise InvalidQuestionError('Multiple choice question must have at least two correct answer options.')
+
+    def validate_selection(self, selected_option_ids: Sequence[UUID]) -> None:
+        if self.is_single_choice() and len(selected_option_ids) != 1:
+            raise InvalidQuestionResultError('Single choice question requires exactly one selected option.')
 
     def update(self, text: str, position: int, question_type: QuestionType, max_attempts: int, reward_points: int, ) -> None:
         self.text = text

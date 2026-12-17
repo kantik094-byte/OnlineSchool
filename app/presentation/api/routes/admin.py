@@ -121,6 +121,10 @@ async def update_course(course_id: UUID, request: UpdateCourseRequest, use_case:
                summary="Delete course",
                description="Deletes a course by its identifier.",
                responses={
+                   400: {
+                       "description": "Domain or application validation error.",
+                       "model": ErrorResponse,
+                   },
                    404: {
                        "description": "Course was not found.",
                        "model": ErrorResponse,
@@ -196,6 +200,11 @@ async def update_module(module_id: UUID, request: UpdateModuleRequest, use_case:
                summary="Delete module",
                description="Deletes a module by its identifier.",
                responses={
+                   400: {
+                     "description": "Domain or application validation error.",
+                     "model": ErrorResponse,
+                   },
+
                    404: {
                        "description": "Module or Course was not found.",
                        "model": ErrorResponse,
@@ -269,6 +278,10 @@ async def update_section(section_id: UUID, request: UpdateSectionRequest, use_ca
                summary="Delete section",
                description="Deletes a section by its identifier.",
                responses={
+                   400: {
+                       "description": "Domain or application validation error.",
+                       "model": ErrorResponse,
+                   },
                    404: {
                        "description": "Section or Module was not found.",
                        "model": ErrorResponse
@@ -342,6 +355,10 @@ async def update_lecture(lecture_id: UUID, request: UpdateLectureRequest, use_ca
                summary="Delete lecture",
                description="Deletes a lecture by its identifier.",
                responses={
+                   400: {
+                       "description": "Domain or application validation error.",
+                       "model": ErrorResponse,
+                   },
                    404: {
                        "description": "Lecture or Section was not found.",
                        "model": ErrorResponse
